@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-layout">
+    <div class="welcome-section">
+        <h1>Goal Planner & Budget Optimizer</h1>
+        <p>Run compound growth simulations and evaluate your budget structure against expert guidelines.</p>
+    </div>
+
+    <!-- Interactive Grid Layout -->
+    <div class="report-grid">
+        <!-- 1. Compound Interest Savings Simulator Card -->
+        <div class="glass-container report-card">
+            <h3 class="report-section-title"><i class="fas fa-chart-line"></i> Compound Savings Simulator</h3>
+            <p class="report-text" style="margin-bottom: 1.5rem;">See how small monthly contributions compound over time at different return rates.</p>
+            
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <label class="form-label">Initial Deposit (₹)</label>
+                    <span id="initial-val" class="badge secondary" style="font-weight: 600;">₹10,000</span>
+                </div>
+                <input type="range" id="initial-slider" class="form-range" min="0" max="500000" step="5000" value="10000">
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <label class="form-label">Monthly Contribution (₹)</label>
+                    <span id="monthly-val" class="badge secondary" style="font-weight: 600;">₹5,000</span>
+                </div>
+                <input type="range" id="monthly-slider" class="form-range" min="500" max="100000" step="500" value="{{ profile.savings + profile.investments if profile.savings + profile.investments > 0 else 5000 }}">
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <label class="form-label">Expected Annual Return (%)</label>
+                    <span id="rate-val" class="badge secondary" style="font-weight: 600;">8%</span>
+                </div>
+                <input type="range" id="rate-slider" class="form-range" min="3" max="25" step="0.5" value="10">
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <label class="form-label">Time Horizon (Years)</label>
+                    <span id="years-val" class="badge secondary" style="font-weight: 600;">5 Years</span>
+                </div>
+                <input type="range" id="years-slider" class="form-range" min="1" max="30" step="1" value="5">
+            </div>
+
+            <!-- Compound Growth Chart Visualizer -->
+            <div style="position: relative; width: 100%; height: 180px; margin-top: 1.5rem; margin-bottom: 1.5rem;">
+                <canvas id="compoundChart"></canvas>
+            </div>
+
+            <!-- Total Results Display -->
+            <div class="stat-card" style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 10px; border-radius: 16px; padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span class="report-text" style="margin: 0; font-size: 0.9rem;">Total Invested Principal</span>
+                    <strong id="principal-total" style="color: var(--text-primary);">₹3,10,000</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span class="report-text" style="margin: 0; font-size: 0.9rem;">Estimated Interest Earned</span>
+                    <strong id="interest-earned" style="color: var(--success-color);">₹90,000</strong>
+                </div>
+                <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 5px 0;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span class="report-text" style="margin: 0; font-weight: 600; color: var(--text-primary);">Total Future Balance</span>
+                    <span id="future-total" class="badge primary" style="font-size: 1rem; padding: 0.4rem 0.8rem;">₹4,00,000</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 50/30/20 Budget Allocator Card -->
+        <div class="glass-container report-card">
+            <h3 class="report-section-title"><i class="fas fa-wallet"></i> 50/30/20 Rule Allocator</h3>
+            <p class="report-text" style="margin-bottom: 1.5rem;">Splits income into 50% Needs (rent, bills, EMIs), 30% Wants (dining, shopping), and 20% Savings/Debt payoff.</p>
+            
+            <div class="form-group">
+                <label class="form-label">Evaluate Income (₹ / month)</label>
+                <div style="position: relative;">
+                    <input type="number" id="budget-income-input" class="form-control" placeholder="Enter monthly income" value="{{ profile.income if profile.income > 0 else 50000 }}">
+                </div>
+            </div>
+
+            <!-- Target Framework Splits -->
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 1.5rem;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem;">
+                        <span class="report-text" style="margin: 0;"><span class="pulse-dot"></span> <strong>Needs (50% Target)</strong></span>
+                        <strong id="needs-target-val">₹25,000</strong>
+                    </div>
+                    <div class="mock-bar-wrapper" style="height: 12px; background: rgba(0,0,0,0.05); border-radius: 6px;">
+                        <div id="needs-target-bar" class="mock-bar-fill" style="width: 50%; height: 100%; border-radius: 6px;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem;">
+                        <span class="report-text" style="margin: 0;"><span class="pulse-dot" style="background-color: #3b82f6; box-shadow: 0 0 0 rgba(59, 130, 246, 0.4);"></span> <strong>Wants (30% Target)</strong></span>
+                        <strong id="wants-target-val">₹15,000</strong>
+                    </div>
+                    <div class="mock-bar-wrapper" style="height: 12px; background: rgba(0,0,0,0.05); border-radius: 6px;">
+                        <div id="wants-target-bar" class="mock-bar-fill" style="width: 30%; height: 100%; border-radius: 6px; background: #3b82f6;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem;">
+                        <span class="report-text" style="margin: 0;"><span class="pulse-dot" style="background-color: #10b981; box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);"></span> <strong>Savings/Debt (20% Target)</strong></span>
+                        <strong id="savings-target-val">₹10,000</strong>
+                    </div>
+                    <div class="mock-bar-wrapper" style="height: 12px; background: rgba(0,0,0,0.05); border-radius: 6px;">
+                        <div id="savings-target-bar" class="mock-bar-fill" style="width: 20%; height: 100%; border-radius: 6px; background: #10b981;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Comparison Overlay if profile exists -->
+            {% if profile.income > 0 %}
+            <div class="stat-card" style="margin-top: 1.5rem; border-radius: 16px; padding: 1rem; border-left: 4px solid var(--primary-color);">
+                <h5 style="font-size: 0.95rem; margin-bottom: 8px; font-weight: 700; color: var(--text-primary);"><i class="fas fa-circle-info"></i> Your Current Actual Allocation</h5>
+                <ul class="report-list" style="margin-bottom: 0; font-size: 0.85rem;">
+                    <li><strong>Needs/EMIs:</strong> ₹{{ profile.expenses + profile.emi }} ({{ ((profile.expenses + profile.emi) / profile.income * 100)|round(1) }}% of income)</li>
+                    <li><strong>Savings/Investments:</strong> ₹{{ profile.savings + profile.investments }} ({{ ((profile.savings + profile.investments) / profile.income * 100)|round(1) }}% of income)</li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Embedded Interactive Logic -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function getChartThemeColors() {
+        const isDark = document.body.classList.contains('dark-theme');
+        return {
+            text: isDark ? '#94a3b8' : '#475569',
+            grid: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.06)',
+            border: isDark ? '#1e293b' : '#ffffff'
+        };
+    }
+
+    let colors = getChartThemeColors();
+
+    // Initialize Chart.js
+    const ctx = document.getElementById('compoundChart').getContext('2d');
+    
+    // Create gradients
+    let balanceGrad = ctx.createLinearGradient(0, 0, 0, 180);
+    balanceGrad.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+    balanceGrad.addColorStop(1, 'rgba(16, 185, 129, 0.01)');
+    
+    let principalGrad = ctx.createLinearGradient(0, 0, 0, 180);
+    principalGrad.addColorStop(0, 'rgba(99, 102, 241, 0.22)');
+    principalGrad.addColorStop(1, 'rgba(99, 102, 241, 0.01)');
+
+    let compoundChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Total Balance',
+                    data: [],
+                    borderColor: '#10b981',
+                    backgroundColor: balanceGrad,
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#10b981',
+                    pointBorderColor: colors.border
+                },
+                {
+                    label: 'Principal Invested',
+                    data: [],
+                    borderColor: '#6366f1',
+                    backgroundColor: principalGrad,
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#6366f1',
+                    pointBorderColor: colors.border
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        color: colors.text,
+                        font: { family: 'Inter', size: 10, weight: '500' },
+                        boxWidth: 8,
+                        padding: 10
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    titleFont: { family: 'Inter', size: 11 },
+                    bodyFont: { family: 'Inter', size: 11 },
+                    padding: 8,
+                    cornerRadius: 6,
+                    callbacks: {
+                        label: function(context) {
+                            return ' ' + context.dataset.label + ': ₹' + Math.round(context.parsed.y).toLocaleString('en-IN');
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: colors.text, font: { family: 'Inter', size: 9 } }
+                },
+                y: {
+                    grid: { color: colors.grid },
+                    ticks: {
+                        color: colors.text,
+                        font: { family: 'Inter', size: 9 },
+                        callback: function(value) {
+                            if (value >= 10000000) return '₹' + (value / 10000000).toFixed(1) + 'Cr';
+                            if (value >= 100000) return '₹' + (value / 100000).toFixed(1) + 'L';
+                            if (value >= 1000) return '₹' + (value / 1000).toFixed(0) + 'K';
+                            return '₹' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // 1. Compound Interest Calculator
+    const initialSlider = document.getElementById('initial-slider');
+    const monthlySlider = document.getElementById('monthly-slider');
+    const rateSlider = document.getElementById('rate-slider');
+    const yearsSlider = document.getElementById('years-slider');
+
+    const initialVal = document.getElementById('initial-val');
+    const monthlyVal = document.getElementById('monthly-val');
+    const rateVal = document.getElementById('rate-val');
+    const yearsVal = document.getElementById('years-val');
+
+    const principalTotal = document.getElementById('principal-total');
+    const interestEarned = document.getElementById('interest-earned');
+    const futureTotal = document.getElementById('future-total');
+
+    function formatCurrency(val) {
+        return '₹' + Math.round(val).toLocaleString('en-IN');
+    }
+
+    function calculateCompound() {
+        const P = parseFloat(initialSlider.value) || 0;
+        const PMT = parseFloat(monthlySlider.value) || 0;
+        const r = (parseFloat(rateSlider.value) || 0) / 100 / 12;
+        const t = (parseFloat(yearsSlider.value) || 0) * 12;
+
+        initialVal.textContent = formatCurrency(P);
+        monthlyVal.textContent = formatCurrency(PMT);
+        rateVal.textContent = rateSlider.value + '%';
+        yearsVal.textContent = yearsSlider.value + (yearsSlider.value == 1 ? ' Year' : ' Years');
+
+        // Total Principal Invested
+        const totalPrincipal = P + (PMT * t);
+
+        // Future Value calculation
+        let FV = P;
+        if (r > 0) {
+            // Future value of initial principal
+            const fvP = P * Math.pow(1 + r, t);
+            // Future value of monthly contributions
+            const fvPMT = PMT * ((Math.pow(1 + r, t) - 1) / r) * (1 + r);
+            FV = fvP + fvPMT;
+        } else {
+            FV = totalPrincipal;
+        }
+
+        const earnedInterest = Math.max(0, FV - totalPrincipal);
+
+        principalTotal.textContent = formatCurrency(totalPrincipal);
+        interestEarned.textContent = formatCurrency(earnedInterest);
+        futureTotal.textContent = formatCurrency(FV);
+
+        // Year-by-year calculations for chart
+        const years = parseFloat(yearsSlider.value) || 5;
+        let chartLabels = [];
+        let principalData = [];
+        let balanceData = [];
+
+        for (let y = 0; y <= years; y++) {
+            chartLabels.push('Yr ' + y);
+            const months = y * 12;
+            const totalPrincipal_y = P + (PMT * months);
+            
+            let FV_y = P;
+            if (r > 0 && months > 0) {
+                const fvP = P * Math.pow(1 + r, months);
+                const fvPMT = PMT * ((Math.pow(1 + r, months) - 1) / r) * (1 + r);
+                FV_y = fvP + fvPMT;
+            } else if (months > 0) {
+                FV_y = totalPrincipal_y;
+            }
+            
+            principalData.push(totalPrincipal_y);
+            balanceData.push(FV_y);
+        }
+
+        if (compoundChart) {
+            compoundChart.data.labels = chartLabels;
+            compoundChart.data.datasets[0].data = balanceData;
+            compoundChart.data.datasets[1].data = principalData;
+            compoundChart.update();
+        }
+    }
+
+    // Add listeners to sliders
+    [initialSlider, monthlySlider, rateSlider, yearsSlider].forEach(slider => {
+        slider.addEventListener('input', calculateCompound);
+    });
+
+    // Theme toggle updates
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function() {
+            setTimeout(function() {
+                const newColors = getChartThemeColors();
+                if (compoundChart) {
+                    compoundChart.options.scales.x.ticks.color = newColors.text;
+                    compoundChart.options.scales.y.ticks.color = newColors.text;
+                    compoundChart.options.scales.y.grid.color = newColors.grid;
+                    compoundChart.options.plugins.legend.labels.color = newColors.text;
+                    compoundChart.data.datasets[0].pointBorderColor = newColors.border;
+                    compoundChart.data.datasets[1].pointBorderColor = newColors.border;
+                    compoundChart.update();
+                }
+            }, 100);
+        });
+    }
+
+    // 2. Budget Allocator
+    const incomeInput = document.getElementById('budget-income-input');
+    const needsTargetVal = document.getElementById('needs-target-val');
+    const wantsTargetVal = document.getElementById('wants-target-val');
+    const savingsTargetVal = document.getElementById('savings-target-val');
+
+    function calculateBudget() {
+        const income = parseFloat(incomeInput.value) || 0;
+        needsTargetVal.textContent = formatCurrency(income * 0.5);
+        wantsTargetVal.textContent = formatCurrency(income * 0.3);
+        savingsTargetVal.textContent = formatCurrency(income * 0.2);
+    }
+
+    incomeInput.addEventListener('input', calculateBudget);
+
+    // Initial triggers
+    calculateCompound();
+    calculateBudget();
+});
+</script>
+
+<style>
+/* Sliders Styling */
+.form-range {
+    width: 100%;
+    height: 6px;
+    background: var(--gauge-bg);
+    border-radius: 5px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 10px 0;
+}
+.form-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(88, 80, 236, 0.4);
+    transition: transform 0.1s ease;
+}
+.form-range::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+.badge {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+    border-radius: 30px;
+    color: var(--text-primary);
+}
+.badge.secondary {
+    background: var(--history-item-bg);
+    border: 1px solid var(--glass-border);
+}
+.badge.primary {
+    background: var(--primary-grad);
+    color: white;
+    box-shadow: 0 4px 10px rgba(88, 80, 236, 0.3);
+}
+</style>
+{% endblock %}

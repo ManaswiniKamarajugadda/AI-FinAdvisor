@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Financial Health Advisor - Smart Money Planning{% endblock %}
+
+{% block content %}
+<div class="landing-hero-wrapper">
+    <!-- Hero Section -->
+    <div class="landing-hero">
+        <div class="hero-text-content">
+            <span class="hero-badge"><i class="fas fa-sparkles"></i> AI-Powered Financial Advisor</span>
+            <h1 class="hero-title">Take Control of Your <span>Financial Future</span></h1>
+            <p class="hero-subtitle">
+                Unlock instant, professional-grade financial analysis, budget optimization plans, and a personalized 1-year roadmap tailored to your specific life goals.
+            </p>
+            
+            <div class="hero-cta-buttons">
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary hero-btn"><i class="fas fa-chart-line"></i> Go to Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary hero-btn">Get Started for Free <i class="fas fa-arrow-right"></i></a>
+                    <a href="{{ url_for('login') }}" class="btn btn-secondary hero-btn-sec"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+                {% endif %}
+            </div>
+            
+            <div class="hero-trust-metrics">
+                <div class="trust-metric">
+                    <span class="metric-num"><i class="fas fa-bolt"></i></span>
+                    <span class="metric-label">Llama 3.3 Engine</span>
+                </div>
+                <div class="trust-metric">
+                    <span class="metric-num"><i class="fas fa-lock"></i></span>
+                    <span class="metric-label">100% Local Privacy</span>
+                </div>
+                <div class="trust-metric">
+                    <span class="metric-num"><i class="fas fa-file-pdf"></i></span>
+                    <span class="metric-label">PDF Export Ready</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Animated Mockup Card Graphic on Hero Right -->
+        <div class="hero-visual-content">
+            <div class="glass-container mock-report-card">
+                <div class="mock-card-header">
+                    <div class="mock-profile">
+                        <div class="mock-avatar"><i class="fas fa-user-tie"></i></div>
+                        <div>
+                            <h4>Financial Scorecard</h4>
+                            <span>Active Blueprint</span>
+                        </div>
+                    </div>
+                    <span class="mock-status-pill"><i class="fas fa-shield-check"></i> Safe</span>
+                </div>
+                
+                <div class="mock-score-section">
+                    <div class="mock-score-circle">
+                        <svg viewBox="0 0 36 36" class="circular-chart indigo">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" stroke-dasharray="85, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="mock-score-value">85</div>
+                    </div>
+                    <div class="mock-score-details">
+                        <h5>Financial Health Score</h5>
+                        <p class="excellent-label"><i class="fas fa-circle-check"></i> Excellent Health</p>
+                        <span>Top 12% of savers in India</span>
+                    </div>
+                </div>
+                
+                <div class="mock-metrics-list">
+                    <div class="mock-metric-item">
+                        <span>Savings Rate</span>
+                        <div class="mock-bar-wrapper">
+                            <div class="mock-bar-fill" style="width: 32%;"></div>
+                            <span class="mock-bar-val">32%</span>
+                        </div>
+                    </div>
+                    <div class="mock-metric-item">
+                        <span>Debt-to-Income</span>
+                        <div class="mock-bar-wrapper">
+                            <div class="mock-bar-fill warning" style="width: 15%;"></div>
+                            <span class="mock-bar-val">15%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mock-insight-box">
+                    <i class="fas fa-lightbulb"></i>
+                    <p>High savings rate gives you a 6-month buffer. Consider moving ₹15,000 extra to mutual funds.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="landing-section">
+    <div class="section-header-centered">
+        <span class="section-badge">Features</span>
+        <h2 class="section-title-main">Unparalleled Financial Intelligence</h2>
+        <p class="section-subtitle-main">Everything you need to optimize your cash flow, slash debt, and hit your long-term goals.</p>
+    </div>
+    
+    <div class="features-grid-main">
+        <div class="glass-container feature-card-main glass-card-interactive">
+            <div class="feat-icon-wrapper"><i class="fas fa-brain"></i></div>
+            <h3>Llama 3.3 Analysis</h3>
+            <p>Runs your numbers against advanced financial paradigms to evaluate safety thresholds, savings rates, and expense optimization.</p>
+        </div>
+        
+        <div class="glass-container feature-card-main glass-card-interactive">
+            <div class="feat-icon-wrapper"><i class="fas fa-route"></i></div>
+            <h3>1-Year Custom Roadmap</h3>
+            <p>Generates a month-by-month strategic timeline guiding you from your current metrics to your selected financial goal.</p>
+        </div>
+        
+        <div class="glass-container feature-card-main glass-card-interactive">
+            <div class="feat-icon-wrapper"><i class="fas fa-database"></i></div>
+            <h3>Secure Local Database</h3>
+            <p>Data privacy is critical. All profiles, inputs, and advisor reports are encrypted and stored in a local SQLite file.</p>
+        </div>
+        
+        <div class="glass-container feature-card-main glass-card-interactive">
+            <div class="feat-icon-wrapper"><i class="fas fa-file-export"></i></div>
+            <h3>Export & Download</h3>
+            <p>Export your full financial analysis reports as print-optimized PDFs, or copy raw markdown directly to your clipboard.</p>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="landing-section steps-section-bg">
+    <div class="section-header-centered">
+        <span class="section-badge">Simple Process</span>
+        <h2 class="section-title-main">Three Steps to Optimization</h2>
+        <p class="section-subtitle-main">Start receiving professional financial guidance in less than two minutes.</p>
+    </div>
+    
+    <div class="steps-grid-main">
+        <div class="step-card-main">
+            <div class="step-num">1</div>
+            <h3>Enter Profile details</h3>
+            <p>Fill out the step-by-step form detailing your income, regular expenses, EMI/debts, and active goal.</p>
+        </div>
+        <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="step-card-main">
+            <div class="step-num">2</div>
+            <h3>AI Computes Budget</h3>
+            <p>Llama 3.3 calculates your target financial score, savings rate, and identifies budget vulnerabilities.</p>
+        </div>
+        <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="step-card-main">
+            <div class="step-num">3</div>
+            <h3>Follow Custom Roadmap</h3>
+            <p>View, copy, or download your report containing actionable improvements and a 12-month savings blueprint.</p>
+        </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 4rem;">
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="width: auto; padding: 1rem 2.5rem; font-size: 1.1rem;"><i class="fas fa-chart-line"></i> Go to Dashboard</a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary" style="width: auto; padding: 1rem 2.5rem; font-size: 1.1rem;">Begin Your Analysis Now</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

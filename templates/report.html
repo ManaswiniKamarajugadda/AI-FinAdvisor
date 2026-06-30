@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Financial Health Report - AI Financial Health Advisor{% endblock %}
+
+{% block content %}
+<div class="main-layout">
+    
+    <!-- Report Top Header Card -->
+    <div class="glass-container report-header-card">
+        <div class="report-title-area">
+            <h1><i class="fas fa-file-invoice" style="color: var(--primary-color);"></i> Financial Health Blueprint</h1>
+            <p>Generated on {{ report.created_at[:10] }} &bull; Goal: <strong>{{ report.financial_goal }}</strong></p>
+            <div style="margin-top: 15px; display: flex; gap: 20px; font-size: 0.9rem; color: var(--text-secondary);">
+                <span>Income: <strong>₹{{ "{:,.2f}".format(report.monthly_income) }}</strong></span>
+                <span>Expenses: <strong>₹{{ "{:,.2f}".format(report.monthly_expenses) }}</strong></span>
+                <span>EMIs: <strong>₹{{ "{:,.2f}".format(report.emi) }}</strong></span>
+            </div>
+        </div>
+        
+        <!-- Score Circular Gauges -->
+        <div class="score-gauges-container">
+            <div class="score-gauge">
+                <span class="gauge-title">Financial Health</span>
+                <div class="circular-progress" data-value="{{ report.health_score_num }}">
+                    <span class="progress-value">0%</span>
+                </div>
+            </div>
+            
+            <div class="score-gauge">
+                <span class="gauge-title">Savings Score</span>
+                <div class="circular-progress" data-value="{{ report.savings_score_num }}">
+                    <span class="progress-value">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Toolbar (Hidden during print) -->
+    <div class="report-actions" style="margin-top: -1rem; margin-bottom: 2rem;">
+        <button id="print-pdf-btn" class="btn btn-secondary">
+            <i class="fas fa-file-pdf"></i> Download Report as PDF
+        </button>
+        <button id="copy-report-btn" class="btn btn-secondary" data-raw="{{ report.raw_markdown }}">
+            <i class="fas fa-copy"></i> Copy Report
+        </button>
+        <a href="{{ url_for('financial_form') }}" class="btn btn-primary">
+            <i class="fas fa-redo"></i> Analyze Again
+        </a>
+    </div>
+
+    <!-- Visual Allocation Benchmark Comparison Card -->
+    <div class="glass-container report-card-interactive" style="padding: 2rem; margin-bottom: 2rem; display: flex; flex-direction: column;">
+        <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 10px; color: var(--primary-color);">
+            <i class="fas fa-chart-column"></i> Monthly Cash Flow vs Benchmark (50/30/20 Rule)
+        </h3>
+        <p class="report-text" style="margin-bottom: 1.5rem;">
+            This chart compares your actual cash allocation (Needs + Debt, Savings + Investments, and leftover Surplus) against the recommended 50/30/20 benchmark based on your monthly income of <strong>₹{{ "{:,.2f}".format(report.monthly_income) }}</strong>.
+        </p>
+        <div style="position: relative; width: 100%; height: 260px;">
+            <canvas id="reportAllocationChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Main Report Section Cards Grid -->
+    <div class="report-grid">
+        
+        <!-- Overall Financial Health Score Details -->
+        <div class="glass-container report-card report-card-interactive">
+            <h3 class="report-card-title"><i class="fas fa-heartbeat"></i> Overall Health Summary</h3>
+            {{ report.health_score | safe }}
+        </div>
+        
+        <!-- Spending Analysis -->
+        <div class="glass-container report-card report-card-interactive">
+            <h3 class="report-card-title"><i class="fas fa-receipt"></i> Spending Analysis</h3>
+            {{ report.spending_analysis | safe }}
+        </div>
+        
+        <!-- Savings Score Details -->
+        <div class="glass-container report-card report-card-interactive">
+            <h3 class="report-card-title"><i class="fas fa-piggy-bank"></i> Savings Score Details</h3>
+            {{ report.savings_score | safe }}
+        </div>
+        
+        <!-- Emergency Fund -->
+        <div class="glass-container report-card report-card-interactive">
+            <h3 class="report-card-title"><i class="fas fa-shield-halved"></i> Emergency Fund Analysis</h3>
+            {{ report.emergency_fund | safe }}
+        </div>
+        
+        <!-- Debt Analysis -->
+        <div class="glass-container report-card report-card-interactive">
+            <h3 class="report-card-title"><i class="fas fa-credit-card"></i> Debt & EMI Analysis</h3>
+            {{ report.debt_analysis | safe }}
+        </div>
+        
+        <!-- Investment Suggestions -->
+        <div class="glass-container report-card report-card-interactive">
+            <h3 class="report-card-title"><i class="fas fa-chart-line"></i> Investment Suggestions</h3>
+            {{ report.investment_suggestions | safe }}
+        </div>
+        
+        <!-- Budget Plan (Improved Monthly Allocation) -->
+        <div class="glass-container report-card report-card-interactive report-full-width">
+            <h3 class="report-card-title"><i class="fas fa-scale-balanced"></i> Recommended Budget Plan</h3>
+            {{ report.budget_plan | safe }}
+        </div>
+        
+        <!-- Financial Risks -->
+        <div class="glass-container report-card report-card-interactive">
+            <h3 class="report-card-title"><i class="fas fa-triangle-exclamation" style="color: var(--warning-color);"></i> Financial Risks</h3>
+            {{ report.financial_risks | safe }}
+        </div>
+        
+        <!-- Improvement Suggestions -->
+        <div class="glass-container report-card report-card-interactive">
+            <h3 class="report-card-title"><i class="fas fa-list-check" style="color: var(--success-color);"></i> Actionable Tips</h3>
+            {{ report.improvement_tips | safe }}
+        </div>
+        
+        <!-- One-Year Financial Roadmap -->
+        <div class="glass-container report-card report-card-interactive report-full-width">
+            <h3 class="report-card-title"><i class="fas fa-road"></i> One-Year Financial Roadmap</h3>
+            {{ report.roadmap | safe }}
+        </div>
+        
+    </div>
+    
+    <!-- Bottom Dashboard link (Hidden during print) -->
+    <div style="display: flex; justify-content: center; margin-top: 2rem; margin-bottom: 2rem;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="width: auto; padding: 0.8rem 2rem;">
+            <i class="fas fa-chevron-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script id="report-data" type="application/json">
+{{ report | tojson }}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function getChartThemeColors() {
+        const isDark = document.body.classList.contains('dark-theme');
+        return {
+            text: isDark ? '#94a3b8' : '#475569',
+            grid: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.06)',
+            border: isDark ? '#1e293b' : '#ffffff'
+        };
+    }
+
+    let colors = getChartThemeColors();
+
+    const reportData = JSON.parse(document.getElementById('report-data').textContent);
+
+    const income = reportData.monthly_income;
+    const expenses = reportData.monthly_expenses;
+    const emi = reportData.emi;
+    const savings = reportData.savings;
+    const investments = reportData.investments;
+    
+    const actualNeeds = expenses + emi;
+    const actualSavings = savings + investments;
+    const actualWants = Math.max(0, income - actualNeeds - actualSavings);
+
+    const benchmarkNeeds = income * 0.5;
+    const benchmarkWants = income * 0.3;
+    const benchmarkSavings = income * 0.2;
+
+    const ctx = document.getElementById('reportAllocationChart').getContext('2d');
+    
+    // Create actual gradient
+    let actualGrad = ctx.createLinearGradient(0, 0, 0, 240);
+    actualGrad.addColorStop(0, '#6366f1');
+    actualGrad.addColorStop(1, '#a855f7');
+    
+    // Create benchmark gradient
+    let benchmarkGrad = ctx.createLinearGradient(0, 0, 0, 240);
+    benchmarkGrad.addColorStop(0, '#10b981');
+    benchmarkGrad.addColorStop(1, '#059669');
+
+    window.reportChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Needs & Debt', 'Wants (Lifestyle)', 'Savings & Investments'],
+            datasets: [
+                {
+                    label: 'Your Actual Allocation',
+                    data: [actualNeeds, actualWants, actualSavings],
+                    backgroundColor: actualGrad,
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    borderRadius: 6
+                },
+                {
+                    label: 'Recommended Benchmark',
+                    data: [benchmarkNeeds, benchmarkWants, benchmarkSavings],
+                    backgroundColor: benchmarkGrad,
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        color: colors.text,
+                        font: { family: 'Inter', size: 11, weight: '500' }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    titleFont: { family: 'Inter', size: 12 },
+                    bodyFont: { family: 'Inter', size: 12 },
+                    padding: 10,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(context) {
+                            return ` ${context.dataset.label}: ₹${context.parsed.y.toLocaleString('en-IN')}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: colors.text, font: { family: 'Inter', size: 10 } }
+                },
+                y: {
+                    grid: { color: colors.grid },
+                    ticks: {
+                        color: colors.text,
+                        font: { family: 'Inter', size: 10 },
+                        callback: function(value) {
+                            if (value >= 100000) return '₹' + (value / 100000).toFixed(1) + 'L';
+                            if (value >= 1000) return '₹' + (value / 1000).toFixed(0) + 'K';
+                            return '₹' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function() {
+            setTimeout(function() {
+                const newColors = getChartThemeColors();
+                if (window.reportChartInstance) {
+                    window.reportChartInstance.options.scales.x.ticks.color = newColors.text;
+                    window.reportChartInstance.options.scales.y.ticks.color = newColors.text;
+                    window.reportChartInstance.options.scales.y.grid.color = newColors.grid;
+                    window.reportChartInstance.options.plugins.legend.labels.color = newColors.text;
+                    window.reportChartInstance.update();
+                }
+            }, 100);
+        });
+    }
+});
+</script>
+{% endblock %}

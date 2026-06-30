@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Analyze Financial Health - AI Financial Health Advisor{% endblock %}
+
+{% block content %}
+<div class="main-layout" style="max-width: 800px;">
+    
+    <div class="glass-container">
+        <h2 class="section-title"><i class="fas fa-calculator"></i> Financial Information Profile</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 2rem;">
+            Provide your current financial figures. These values will be analyzed securely by Groq AI to build your customized wellness blueprint.
+        </p>
+        
+        <form action="{{ url_for('analyze') }}" method="POST" id="financial-form-el">
+            <div class="form-grid">
+                
+                <!-- Monthly Income -->
+                <div class="form-group">
+                    <label class="form-label" for="monthly_income">
+                        Monthly Income (₹)
+                        <span class="tooltip-icon" title="Your net monthly take-home salary or regular earnings"><i class="fas fa-question-circle"></i></span>
+                    </label>
+                    <div class="input-container">
+                        <i class="fas fa-indian-rupee-sign"></i>
+                        <input type="number" step="0.01" min="0" id="monthly_income" name="monthly_income" class="form-control" placeholder="50000" required>
+                    </div>
+                </div>
+                
+                <!-- Monthly Expenses -->
+                <div class="form-group">
+                    <label class="form-label" for="monthly_expenses">
+                        Monthly Expenses (₹)
+                        <span class="tooltip-icon" title="Cost of rent, groceries, utilities, and daily living (excluding loans)"><i class="fas fa-question-circle"></i></span>
+                    </label>
+                    <div class="input-container">
+                        <i class="fas fa-shopping-cart"></i>
+                        <input type="number" step="0.01" min="0" id="monthly_expenses" name="monthly_expenses" class="form-control" placeholder="25000" required>
+                    </div>
+                </div>
+                
+                <!-- Monthly EMI -->
+                <div class="form-group">
+                    <label class="form-label" for="emi">
+                        Monthly Debt / EMIs (₹)
+                        <span class="tooltip-icon" title="Equated Monthly Installments for loans, credits cards, or other debt"><i class="fas fa-question-circle"></i></span>
+                    </label>
+                    <div class="input-container">
+                        <i class="fas fa-credit-card"></i>
+                        <input type="number" step="0.01" min="0" id="emi" name="emi" class="form-control" placeholder="5000" required>
+                    </div>
+                </div>
+                
+                <!-- Current Savings -->
+                <div class="form-group">
+                    <label class="form-label" for="savings">
+                        Current Savings (₹)
+                        <span class="tooltip-icon" title="Total cash balance in bank accounts or emergency funds"><i class="fas fa-question-circle"></i></span>
+                    </label>
+                    <div class="input-container">
+                        <i class="fas fa-piggy-bank"></i>
+                        <input type="number" step="0.01" min="0" id="savings" name="savings" class="form-control" placeholder="100000" required>
+                    </div>
+                </div>
+                
+                <!-- Current Investments -->
+                <div class="form-group">
+                    <label class="form-label" for="investments">
+                        Current Investments (₹)
+                        <span class="tooltip-icon" title="Total current value of stocks, mutual funds, gold, retirement accounts"><i class="fas fa-question-circle"></i></span>
+                    </label>
+                    <div class="input-container">
+                        <i class="fas fa-chart-line"></i>
+                        <input type="number" step="0.01" min="0" id="investments" name="investments" class="form-control" placeholder="150000" required>
+                    </div>
+                </div>
+                
+                <!-- Financial Goal -->
+                <div class="form-group">
+                    <label class="form-label" for="financial_goal">
+                        Primary Financial Goal
+                        <span class="tooltip-icon" title="The primary milestone you want this plan to prioritize"><i class="fas fa-question-circle"></i></span>
+                    </label>
+                    <div class="input-container">
+                        <i class="fas fa-bullseye"></i>
+                        <select id="financial_goal" name="financial_goal" class="form-control" required>
+                            <option value="" disabled selected>Select your goal</option>
+                            <option value="Buy a House">Buy a House</option>
+                            <option value="Buy a Car">Buy a Car</option>
+                            <option value="Retirement">Retirement</option>
+                            <option value="Children's Education">Children's Education</option>
+                            <option value="Emergency Fund">Emergency Fund</option>
+                            <option value="Wealth Creation">Wealth Creation</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Additional Notes -->
+                <div class="form-group form-grid-full">
+                    <label class="form-label" for="additional_notes">Additional Financial Notes (Optional)</label>
+                    <textarea id="additional_notes" name="additional_notes" class="form-control" rows="4" placeholder="E.g., I plan to change jobs in 3 months, I have a dependent parent, or I am expecting a bonus soon..."></textarea>
+                </div>
+                
+            </div>
+            
+            <!-- Actions -->
+            <div style="display: flex; gap: 15px; margin-top: 2rem;">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="flex: 1;">Back to Dashboard</a>
+                <button type="submit" class="btn btn-primary" style="flex: 2;">
+                    <i class="fas fa-brain"></i> Analyze My Financial Health
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<!-- Full Screen Loading Overlay while AI works -->
+<div class="loading-overlay" id="loading-overlay">
+    <div class="spinner-box">
+        <div class="spinner-ring"></div>
+        <div class="loading-text">
+            <h2>Generating Report...</h2>
+            <p>Our Certified AI Financial Advisor is reviewing your numbers and custom goal. Please wait while we compile your personalized blueprint.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

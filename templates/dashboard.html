@@ -1,0 +1,387 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - AI Financial Health Advisor{% endblock %}
+
+{% block content %}
+<div class="main-layout">
+    
+    <!-- Dashboard Top Bar -->
+    <div class="dashboard-header">
+        <div class="welcome-section">
+            <h1>Welcome, {{ session.get('user_name') }}!</h1>
+            <p>Here is your current financial wellness snapshot.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ url_for('profile') }}" class="btn btn-secondary"><i class="fas fa-user-cog"></i> My Profile</a>
+            <a href="{{ url_for('financial_form') }}" class="btn btn-primary"><i class="fas fa-magic"></i> Analyze Financial Health</a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards (from latest report if exists) -->
+    <div class="stats-grid">
+        {% if latest_stats %}
+            <div class="glass-container stat-card">
+                <div class="stat-icon income">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Monthly Income</h3>
+                    <p>₹{{ "{:,.2f}".format(latest_stats.income) }}</p>
+                </div>
+            </div>
+            
+            <div class="glass-container stat-card">
+                <div class="stat-icon expenses">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Monthly Expenses</h3>
+                    <p>₹{{ "{:,.2f}".format(latest_stats.expenses + latest_stats.emi) }}</p>
+                </div>
+            </div>
+            
+            <div class="glass-container stat-card">
+                <div class="stat-icon savings">
+                    <i class="fas fa-piggy-bank"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Savings Rate</h3>
+                    <p>{{ latest_stats.savings_rate }}%</p>
+                </div>
+            </div>
+            
+            <div class="glass-container stat-card">
+                <div class="stat-icon score">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Health Score</h3>
+                    <p>{{ latest_stats.health_score }}/100</p>
+                </div>
+            </div>
+        {% else %}
+            <!-- Fallback stats when empty -->
+            <div class="glass-container stat-card" style="opacity: 0.6;">
+                <div class="stat-icon income"><i class="fas fa-wallet"></i></div>
+                <div class="stat-info">
+                    <h3>Monthly Income</h3>
+                    <p>₹0.00</p>
+                </div>
+            </div>
+            <div class="glass-container stat-card" style="opacity: 0.6;">
+                <div class="stat-icon expenses"><i class="fas fa-receipt"></i></div>
+                <div class="stat-info">
+                    <h3>Monthly Expenses</h3>
+                    <p>₹0.00</p>
+                </div>
+            </div>
+            <div class="glass-container stat-card" style="opacity: 0.6;">
+                <div class="stat-icon savings"><i class="fas fa-piggy-bank"></i></div>
+                <div class="stat-info">
+                    <h3>Savings Rate</h3>
+                    <p>0%</p>
+                </div>
+            </div>
+            <div class="glass-container stat-card" style="opacity: 0.6;">
+                <div class="stat-icon score"><i class="fas fa-heartbeat"></i></div>
+                <div class="stat-info">
+                    <h3>Health Score</h3>
+                    <p>--</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Charts Visualization Row (Rendered if latest report exists) -->
+    {% if latest_stats %}
+    <div class="dashboard-charts-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- Chart 1: Allocation Breakdown -->
+        <div class="glass-container chart-card" style="padding: 1.5rem; display: flex; flex-direction: column; align-items: center; min-height: 320px;">
+            <h3 style="align-self: flex-start; font-size: 1.1rem; margin-bottom: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--text-primary);">
+                <i class="fas fa-chart-pie" style="color: var(--primary-color);"></i> Income Allocation Breakdown
+            </h3>
+            <div style="position: relative; width: 100%; height: 220px; display: flex; justify-content: center;">
+                <canvas id="allocationChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 2: Health Score Progress -->
+        <div class="glass-container chart-card" style="padding: 1.5rem; display: flex; flex-direction: column; min-height: 320px;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--text-primary);">
+                <i class="fas fa-chart-line" style="color: var(--secondary-color);"></i> Health Score Progression
+            </h3>
+            <div style="position: relative; width: 100%; height: 220px;">
+                <canvas id="healthProgressChart"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Main Dashboard Split Content -->
+    <div class="dashboard-content">
+        
+        <!-- Left Side: Welcome and Goals Callout -->
+        <div class="glass-container">
+            <h2 class="section-title"><i class="fas fa-bullseye"></i> Financial Health Analysis</h2>
+            
+            {% if latest_stats %}
+                <div style="margin-bottom: 2rem;">
+                    <p class="report-text" style="font-size: 1.05rem;">
+                        Your primary financial goal is set to <strong>{{ latest_stats.goal }}</strong>. 
+                        We recommend running a regular financial health review once a month or whenever your income or expenses change to track your progress and adjust your budget plan.
+                    </p>
+                    <div style="background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.15); padding: 1.5rem; border-radius: 12px; margin-top: 1rem; display: flex; align-items: center; gap: 15px;">
+                        <i class="fas fa-info-circle" style="color: var(--primary-color); font-size: 1.3rem;"></i>
+                        <span style="font-size: 0.95rem; color: var(--text-primary);">
+                            Based on your latest details, you are allocating <strong>{{ latest_stats.savings_rate }}%</strong> of your income towards future savings and investments. The recommended ideal rate is 20% or higher.
+                        </span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <a href="{{ url_for('financial_form') }}" class="btn btn-primary" style="width: auto;">
+                        <i class="fas fa-redo"></i> Re-Analyze Finances
+                    </a>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-shield-halved"></i>
+                    <h3>No Analysis Available Yet</h3>
+                    <p>Provide your monthly income, savings, debt details, and financial goals to generate your first AI-powered advisor report.</p>
+                    <a href="{{ url_for('financial_form') }}" class="btn btn-primary">
+                        <i class="fas fa-magic"></i> Run First Analysis
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Side: Previous Reports List -->
+        <div class="glass-container">
+            <h2 class="section-title"><i class="fas fa-history"></i> Previous Reports</h2>
+            
+            {% if reports %}
+                <div class="history-list">
+                    {% for report in reports %}
+                        <div class="history-item">
+                            <div class="history-meta">
+                                <h4>{{ report.financial_goal }}</h4>
+                                <span><i class="far fa-calendar-alt"></i> {{ report.created_at[:10] }}</span>
+                            </div>
+                            
+                            <div class="history-badge">
+                                <!-- Health score style badge -->
+                                {% if report.health_score >= 80 %}
+                                    <span class="score-badge excellent">{{ report.health_score }}</span>
+                                {% elif report.health_score >= 60 %}
+                                    <span class="score-badge good">{{ report.health_score }}</span>
+                                {% elif report.health_score >= 40 %}
+                                    <span class="score-badge average">{{ report.health_score }}</span>
+                                {% else %}
+                                    <span class="score-badge critical">{{ report.health_score }}</span>
+                                {% endif %}
+                                
+                                <a href="{{ url_for('view_report', report_id=report.id) }}" class="history-view-btn" title="View Report">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state" style="padding: 1.5rem 0;">
+                    <p style="font-size: 0.9rem; margin-bottom: 0;">Reports will appear here once generated.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if latest_stats %}
+<script id="latest-stats-data" type="application/json">
+{{ latest_stats | tojson }}
+</script>
+<script id="reports-data" type="application/json">
+{{ reports | tojson }}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function getChartThemeColors() {
+        const isDark = document.body.classList.contains('dark-theme');
+        return {
+            text: isDark ? '#94a3b8' : '#475569',
+            grid: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.06)',
+            border: isDark ? '#1e293b' : '#ffffff'
+        };
+    }
+
+    let colors = getChartThemeColors();
+
+    const statsData = JSON.parse(document.getElementById('latest-stats-data').textContent);
+    const reportsDataRaw = JSON.parse(document.getElementById('reports-data').textContent);
+
+    // 1. Income Allocation Chart
+    const ctxAlloc = document.getElementById('allocationChart').getContext('2d');
+    const income = statsData.income;
+    const basicExpenses = statsData.expenses;
+    const emi = statsData.emi;
+    const savings = statsData.savings;
+    const investments = statsData.investments;
+    
+    const totalAllocated = basicExpenses + emi + savings + investments;
+    const surplus = Math.max(0, income - totalAllocated);
+
+    window.allocationChartInstance = new Chart(ctxAlloc, {
+        type: 'doughnut',
+        data: {
+            labels: ['Expenses', 'EMI', 'Savings', 'Investments', 'Surplus'],
+            datasets: [{
+                data: [basicExpenses, emi, savings, investments, surplus],
+                backgroundColor: [
+                    '#f43f5e', 
+                    '#fb923c', 
+                    '#10b981', 
+                    '#a855f7', 
+                    '#06b6d4'
+                ],
+                borderWidth: document.body.classList.contains('dark-theme') ? 1 : 2,
+                borderColor: colors.border,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        color: colors.text,
+                        font: { family: 'Inter', size: 11, weight: '500' },
+                        padding: 10,
+                        boxWidth: 12
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+                    bodyFont: { family: 'Inter', size: 12 },
+                    padding: 10,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            let value = context.parsed || 0;
+                            return ` ${label}: ₹${value.toLocaleString('en-IN')}`;
+                        }
+                    }
+                }
+            },
+            cutout: '65%'
+        }
+    });
+
+    // 2. Health Progress Chart
+    const ctxProgress = document.getElementById('healthProgressChart').getContext('2d');
+    const reportsData = [...reportsDataRaw].reverse().map(r => ({
+        date: r.created_at ? r.created_at.substring(0, 10) : '',
+        score: r.health_score
+    }));
+    
+    const labels = reportsData.map(d => d.date);
+    const scores = reportsData.map(d => d.score);
+
+    // Create linear gradient fill
+    let progressGrad = ctxProgress.createLinearGradient(0, 0, 0, 220);
+    progressGrad.addColorStop(0, 'rgba(99, 102, 241, 0.35)');
+    progressGrad.addColorStop(1, 'rgba(99, 102, 241, 0.01)');
+
+    window.progressChartInstance = new Chart(ctxProgress, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Health Score',
+                data: scores,
+                borderColor: '#6366f1',
+                backgroundColor: progressGrad,
+                borderWidth: 3,
+                tension: 0.35,
+                fill: true,
+                pointBackgroundColor: '#6366f1',
+                pointBorderColor: colors.border,
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    titleFont: { family: 'Inter', size: 12 },
+                    bodyFont: { family: 'Inter', size: 12 },
+                    padding: 10,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(context) {
+                            return ` Health Score: ${context.parsed.y}/100`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: colors.text,
+                        font: { family: 'Inter', size: 10 }
+                    }
+                },
+                y: {
+                    min: 0,
+                    max: 100,
+                    grid: { color: colors.grid },
+                    ticks: {
+                        color: colors.text,
+                        font: { family: 'Inter', size: 10 },
+                        stepSize: 20
+                    }
+                }
+            }
+        }
+    });
+
+    // Theme toggle updates
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function() {
+            setTimeout(function() {
+                const newColors = getChartThemeColors();
+                
+                if (window.allocationChartInstance) {
+                    window.allocationChartInstance.options.plugins.legend.labels.color = newColors.text;
+                    window.allocationChartInstance.data.datasets[0].borderColor = newColors.border;
+                    window.allocationChartInstance.data.datasets[0].borderWidth = document.body.classList.contains('dark-theme') ? 1 : 2;
+                    window.allocationChartInstance.update();
+                }
+
+                if (window.progressChartInstance) {
+                    window.progressChartInstance.options.scales.x.ticks.color = newColors.text;
+                    window.progressChartInstance.options.scales.y.ticks.color = newColors.text;
+                    window.progressChartInstance.options.scales.y.grid.color = newColors.grid;
+                    window.progressChartInstance.data.datasets[0].pointBorderColor = newColors.border;
+                    window.progressChartInstance.update();
+                }
+            }, 100);
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

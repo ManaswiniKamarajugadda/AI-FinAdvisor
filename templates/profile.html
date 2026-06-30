@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - AI Financial Health Advisor{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="align-items: flex-start; padding-top: 3rem;">
+    <div class="glass-container" style="width: 100%; max-width: 550px;">
+        <h2 class="section-title"><i class="fas fa-user-circle"></i> Edit Profile</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 2rem;">
+            Update your account details. Leave the password fields blank if you do not want to change your password.
+        </p>
+        
+        <form action="{{ url_for('profile') }}" method="POST">
+            <!-- Name -->
+            <div class="form-group">
+                <label class="form-label" for="name">Full Name</label>
+                <div class="input-container">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="name" name="name" class="form-control" placeholder="John Doe" value="{{ user.name }}" required>
+                </div>
+            </div>
+            
+            <!-- Email -->
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <div class="input-container">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" value="{{ user.email }}" required>
+                </div>
+            </div>
+            
+            <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 2.25rem 0;">
+            
+            <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">
+                Update Password <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-secondary);">(Optional)</span>
+            </h3>
+            
+            <!-- New Password -->
+            <div class="form-group">
+                <label class="form-label" for="new_password">New Password</label>
+                <div class="input-container">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="new_password" name="new_password" class="form-control" placeholder="••••••••" autocomplete="new-password">
+                </div>
+            </div>
+            
+            <!-- Confirm Password -->
+            <div class="form-group">
+                <label class="form-label" for="confirm_password">Confirm New Password</label>
+                <div class="input-container">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="••••••••" autocomplete="new-password">
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div style="display: flex; gap: 15px; margin-top: 2rem;">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="flex: 2;">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

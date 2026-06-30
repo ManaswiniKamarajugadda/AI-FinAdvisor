@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - AI Financial Health Advisor{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="glass-container auth-card">
+        <div class="auth-header">
+            <i class="fas fa-wallet" style="font-size: 2.5rem; background: var(--primary-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem; filter: drop-shadow(0 4px 10px rgba(99,102,241,0.3));"></i>
+            <h2>Welcome Back</h2>
+            <p>Access your personal AI financial planner</p>
+        </div>
+        
+        <form action="{{ url_for('login') }}" method="POST">
+            <!-- Email -->
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <div class="input-container">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" required autocomplete="email">
+                </div>
+            </div>
+            
+            <!-- Password -->
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-container">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem; margin-bottom: 1.5rem;">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </form>
+        
+        <div style="text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+            Don't have an account? 
+            <a href="{{ url_for('register') }}" style="color: var(--primary-color); font-weight: 600; text-decoration: underline;">Register Here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
